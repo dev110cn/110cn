@@ -71,6 +71,7 @@ public static partial class Client110MallGiftModule
             var command = new LocalCashBuyCommand(packet.Sequence, cash.Select(row => row.Commodity).ToImmutableArray())
             {
                 AllowAnyDeathRevivalCoinSku = true,
+                AllowLivingDungeonPurchase = effectiveContext.Client110Bridge,
                 Selections = cash.Select(row => new LocalCashBuySelection(row.Commodity, row.AvatarFlag, row.AbilityId, row.PurchaseModel)
                 {
                     CouponTemplate = row.CouponTemplate,
