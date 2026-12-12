@@ -305,6 +305,10 @@ public static partial class Program
                 services.GetService<ILocalItemTemplates>(),
                 executor);
         }
+        if(planningAssets is null&&assets is IClient110DumplingMissionStore dumplingClaims
+            &&assets is IClient110DumplingHouseStore dumplingHouse
+            &&services.GetService<Client110DumplingMissionSupport>()?.Catalog is {} dumplingMissions)
+            executor=new Client110DumplingMissionExecutor(assets,dumplingHouse,dumplingClaims,dumplingMissions,executor);
         if (planningAssets is null && assets is IClient110NightmareCloisterStore nightmareCloisterStore)
         {
             var nightmareCatalog = services.GetService<Client110NightmareCloisterSupport>()?.Catalog

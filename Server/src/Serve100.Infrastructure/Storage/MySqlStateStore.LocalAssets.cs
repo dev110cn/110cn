@@ -915,6 +915,7 @@ internal sealed partial class MySqlStateStore : ILocalAssetsStore, ILocalMedalGe
             await AppendFateExchange(db,transaction,before,next,materialized,token,expected.Account);
             write.StageMetrics.WriteDone = Stopwatch.GetTimestamp();
             await ObserveClient110ReturnAsync(write,current,actual,nextCharacter,next,inventoryAction,token);
+            await RefillDumplingsForSettlementAsync(write,current,nextCharacter,actual,next,token);
             await ObserveClient110AchievementsAsync(write, current, nextCharacter, actual, next, token);
             Action? mainMissionCommitted = await ObserveClient110MainMissionAsync(write,current,proposed,actual,next,materialized,inventoryAction,battlePassCombat,token);
             write.StageMetrics.ObserveDone = Stopwatch.GetTimestamp();

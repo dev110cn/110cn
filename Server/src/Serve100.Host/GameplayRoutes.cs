@@ -437,6 +437,9 @@ public static class GameplayRoutes
                 ? (ctx, seq, dgnId, ct) => Client110GrowthSupportModule.RecordDungeonClearAsync(
                     ctx, seq, dgnId, growthSupportCatalog110, festival110, clock110, includeProperMonsterKills: false, ct)
                 : null;
+        var restaurantStore = festival110.GetActiveEventIds().Contains(Client110DumplingHouseState.EventId)
+            ? services.GetService<IClient110DumplingHouseStore>() : null;
+        bakalCoordinator110.DumplingHouse = restaurantStore;
         if (onGrowthContentCleared110 is not null)
             bakalCoordinator110.OnRaidClearedMember = onGrowthContentCleared110;
         builder.ApplyAdapter(
@@ -451,7 +454,7 @@ public static class GameplayRoutes
                 parties: parties110,
                 preBakalStartCountdownMs: 6000,
                 battlePass: battlePass110,
-                onContentCleared: onGrowthContentCleared110),
+                onContentCleared: onGrowthContentCleared110, dumplings: restaurantStore),
             "Client110LegionPreBakal");
 
         // 8. Ruby Treasure, Weiyang, Oculus + 110CN M1 Advanced Dungeons (ch88) & M2 Noblesse Code (ch80)
@@ -688,6 +691,12 @@ public static class GameplayRoutes
         if (battlePass110 is not null)
             builder.WrapManyGame([15, 16, 26, 33, 34, 39, 45, 46, 64, 80, 191, 205, 272, 507],
                 inner => Client110MallGiftModule.WrapBattlePassGameplay(inner, battlePass110, clock110));
+        if (restaurantStore is not null)
+            builder.ApplyAdapter(routes => Client110DumplingHouseModule.Routes(routes, restaurantStore,
+                () => festival110.GetActiveEventIds().Contains(Client110DumplingHouseState.EventId),
+                Client110DumplingHouseModule.BuildNativeInfo, clock110,
+                (packet, context, token) => Client110DumplingMissionModule.HandleAsync(packet, context, token,
+                    Client110DumplingHouseModule.BuildNativeInfo)), "Client110DumplingHouse");
         IEnumerable<KeyValuePair<RouteKey, IFrameHandler>> finalRoutes = quests110 is not null && commerceConcrete110 is not null
             ? Client110QuestTicketProjection.Routes(builder.Build(), quests110, commerceConcrete110.FindPreparedQuestTicket)
             : builder.Build();
