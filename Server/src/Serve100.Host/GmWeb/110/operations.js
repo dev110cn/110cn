@@ -38,9 +38,17 @@ const GM110 = (() => {
       body.requestId='3157'+body.characterId.toString(16).padStart(4,'0')+body.requestId.slice(8);
     }
     if(kind==='quest-chapter') requireThat(body.chapterKey,'请选择目标章节');
-    if(kind==='grant'&&body.templateId===0) {
-      int(body.gold,1,999999999,'金币');
-      requireThat(body.count===0,'纯金币邮件不能带物品');
+    if(kind==='grant') {
+      // 服务端仅在字段缺省时使用默认值。生成预览时处理，重试沿用已保存的原请求。
+      for(const [key,label,limit] of [['sender','发件人',24],['title','邮件标题',120]]) {
+        const value=body[key];
+        if(value==null || !value.trim()) delete body[key];
+        else requireThat(value.length<=limit && !/\p{Cc}/u.test(value),label+'不能超过 '+limit+' 个字符或包含控制字符');
+      }
+      if(body.templateId===0) {
+        int(body.gold,1,999999999,'金币');
+        requireThat(body.count===0,'纯金币邮件不能带物品');
+      }
     }
     return {kind,body,db:state.databaseId,account:ch.account,name:ch.name,note,at:Date.now(),status:'new'};
   }
